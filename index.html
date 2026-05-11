@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            background-color: #333;
+            color: #fff;
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+        .header h1 {
+            margin: 0;
+        }
+        .form {
+            padding: 20px;
+        }
+        .form label {
+            display: block;
+            margin-bottom: 10px;
+        }
+        .form input[type="text"], .form input[type="number"] {
+            width: 100%;
+            height: 40px;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .form button {
+            width: 100%;
+            height: 40px;
+            background-color: #333;
+            color: #fff;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .form button:hover {
+            background-color: #444;
+        }
+        .expenses {
+            padding: 20px;
+        }
+        .expenses table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .expenses th, .expenses td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+        .expenses th {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Expense Tracker</h1>
+        </div>
+        <div class="form">
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date">
+            <label for="description">Description:</label>
+            <input type="text" id="description" name="description">
+            <label for="amount">Amount:</label>
+            <input type="number" id="amount" name="amount">
+            <button id="add-expense">Add Expense</button>
+        </div>
+        <div class="expenses">
+            <h2>Expenses:</h2>
+            <table id="expenses-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="expenses-body">
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script>
+        let expenses = localStorage.getItem('expenses') ? JSON.parse(localStorage.getItem('expenses')) : [];
+        const addExpenseButton = document.getElementById('add-expense');
+        const expensesTable = document.getElementById('expenses-table');
+        const expensesBody = document.getElementById('expenses-body');
+        addExpenseButton.addEventListener('click', addExpense);
+        function addExpense() {
+            const date = document.getElementById('date').value;
+            const description = document.getElementById('description').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            if (date && description && amount) {
+                const expense = {
+                    date,
+                    description,
+                    amount
+                };
+                expenses.push(expense);
+                localStorage.setItem('expenses', JSON.stringify(expenses));
+                updateExpensesTable();
+                document.getElementById('date').value = '';
+                document.getElementById('description').value = '';
+                document.getElementById('amount').value = '';
+            }
+        }
+        function updateExpensesTable() {
+            expensesBody.innerHTML = '';
+            expenses.forEach((expense, index) => {
+                const row = document.createElement('tr');
+                const dateCell = document.createElement('td');
+                const descriptionCell = document.createElement('td');
+                const amountCell = document.createElement('td');
+                dateCell.textContent = expense.date;
+                descriptionCell.textContent = expense.description;
+                amountCell.textContent = `$${expense.amount.toFixed(2)}`;
+                row.appendChild(dateCell);
+                row.appendChild(descriptionCell);
+                row.appendChild(amountCell);
+                expensesBody.appendChild(row);
+            });
+        }
+        updateExpensesTable();
+    </script>
+</body>
+</html>
